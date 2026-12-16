@@ -7,18 +7,40 @@ changes, requests, approvals and more across ITSM products. Usable three ways:
 
 > **Honest status (v0.1.0):** 57 registry entries, 50 implemented
 > adapters/profiles, 7 registry-only (incl. Microsoft SCSM `sdk_only` and
-> adjacent MSP-PSA/support). Every adapter is **docs_synthetic** —
-> built from vendor API documentation, contract-tested with synthetic
-> fixtures, **not live-verified**. `production_auth=false` everywhere.
-> Live verification (M6) needs a real instance (ServiceNow PDI, Jira free
-> tier, Freshservice trial, GLPI/iTop/Zammad containers are candidates).
-> Registration ≠ implementation ≠ verification ≠ production authorization.
+> adjacent MSP-PSA/support). **ServiceNow is live-verified** for the
+> operations in the evidence section below (PDI, Brazil, 2026-12-16);
+> every other adapter is **docs_synthetic** — built from vendor API
+> documentation, contract-tested with synthetic fixtures.
+> `production_auth=false` everywhere; a PDI pass is not production
+> authorization. Registration ≠ implementation ≠ verification ≠
+> production authorization.
+
+## Live verification evidence — ServiceNow (2026-12-16)
+
+Real PDI `dev459280.service-now.com` (Brazil), adapter Basic auth + Table
+API. Full record: [docs/live-servicenow-pdi.md](docs/live-servicenow-pdi.md).
+
+- Incident: list normalised (INC0000060 closed p3), dry-run exact payload,
+  create **INC0010003** (new, priority 4 derived from impact 3 x urgency 3),
+  get, internal work note, transition to `in_progress`, search by
+  `external_ref`/correlation_id count=1.
+- Change, all types: list (standard/emergency/normal), create
+  **CHG0030004 normal**, **CHG0030005 standard**, **CHG0030006 emergency**,
+  each read back with correct type/status/risk=low.
+- Approval list (requested), problem list (resolved/closed/root_cause).
+- Prerequisite: new PDIs need `snc_basic_auth_api_access` role or Basic
+  auth returns 401 before password check.
+- Bugs found live and fixed: `chg_model` must accompany change `type`,
+  numeric risk choice mapping, problem states 101-108, `external_ref`
+  search/dedupe, GET timeout retry.
+- Not verified: delete, approval decide, attachments, catalog/request,
+  OAuth, and every other vendor. `production_auth=false` everywhere.
 
 ## Quick start
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -e ".[api]"
-.venv/bin/python -m pytest -q            # 102 tests
+.venv/bin/python -m pytest -q            # 105 tests
 .venv/bin/itsmctl vendors                # registry census (JSON)
 .venv/bin/itsmctl matrix                 # capability matrix (markdown)
 .venv/bin/itsmctl discover --instance mock

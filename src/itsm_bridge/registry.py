@@ -44,7 +44,8 @@ REGISTRY: list[RegistryEntry] = [
     # ---- Enterprise ----
     _e("servicenow", "ServiceNow", "ITSM", "enterprise", auth="basic|oauth2_client_credentials",
        api_version="Table API /api/now", doc_url="https://developer.servicenow.com", implementation_state="deep",
-       notes="incident/change_request/problem/sysapproval_approver tables; priority derived from impact x urgency"),
+       verification_state="live_verified",
+       notes="live-verified 2026-12-16 on PDI Brazil (docs/live-servicenow-pdi.md): incident list/create/get/worknote/transition/search, change list + create normal/standard/emergency, approval/problem list; delete/approval-decide/catalog still docs_synthetic; priority derived"),
     _e("bmc_helix", "BMC", "Helix ITSM", "enterprise", auth="bearer_ar_jwt", api_version="AR System REST v1",
        doc_url="https://docs.bmc.com", notes="interface forms HPD:IncidentInterface_Create, z1D_Action"),
     _e("bmc_ar_onprem", "BMC", "AR System on-prem (Remedy)", "enterprise", deployment="onprem",

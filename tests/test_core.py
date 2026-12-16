@@ -19,7 +19,9 @@ def test_registry_counts_and_honesty():
     assert all(not e.production_auth for e in REGISTRY)
     implemented = [e for e in REGISTRY if e.implementation_state != "registry_only"]
     assert len(implemented) == 50
-    assert all(e.verification_state == "docs_synthetic" for e in implemented)
+    live = [e.key for e in implemented if e.verification_state == "live_verified"]
+    assert live == ["servicenow"]  # PDI evidence docs/live-servicenow-pdi.md
+    assert all(e.verification_state == "docs_synthetic" for e in implemented if e.key != "servicenow")
 
 
 def test_every_implemented_has_adapter_and_profile_or_special():
@@ -108,3 +110,15 @@ def test_matrix_generated():
 def test_config_secret_literal_refused():
     with pytest.raises(Exception):
         InstanceConfig.from_dict({"id": "a", "vendor_key": "mock", "password": "x"})
+
+
+def test_richtext_accepts_plain_string():
+    from itsm_bridge.models import Incident
+    i = Incident(title="x", description="hello")
+    assert i.description.format == "plain" and i.description.body == "hello"
+
+
+def test_trust_env_config_option():
+    from itsm_bridge.config import InstanceConfig
+    c = InstanceConfig(id="x", vendor_key="mock", trust_env=False)
+    assert c.trust_env is False

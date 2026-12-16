@@ -41,6 +41,8 @@ def test_servicenow_list_search_and_create_via_mock_transport():
         seen.append((request.method, str(request.url)))
         assert request.headers["authorization"] == "Bearer s3cr3t-value"
         if request.method == "GET":
+            if "correlation_id" in str(request.url):
+                return httpx.Response(200, json={"result": []})
             return httpx.Response(200, json={"result": [
                 {"sys_id": "1", "number": "INC1", "short_description": "a", "state": "1"}]})
         body = json.loads(request.content)
@@ -195,3 +197,20 @@ def test_every_profile_dry_run_create_and_normalise_smoke(key):
     from itsm_bridge.mapping import normalise
     out, _ = normalise(profile, entity, raw)
     assert out.external_id == "42"
+
+
+def test_servicenow_change_model_and_risk_and_problem_states():
+    from itsm_bridge.adapters.deep import ServiceNowAdapter
+    from itsm_bridge.adapters.profiles import PROFILES
+    from itsm_bridge.config import InstanceConfig
+    from itsm_bridge.models import Change
+    cfg = InstanceConfig(id="sn", vendor_key="servicenow", base_url="https://example.service-now.com",
+                         auth_type="none", allow_write=True, dns_check=False)
+    a = ServiceNowAdapter(cfg)
+    for ctype in ("normal", "standard", "emergency"):
+        dry = a.create("change", Change(title="t", change_type=ctype, risk="low"), dry_run=True)
+        assert dry.payload["type"] == ctype
+        assert dry.payload["chg_model"] == ServiceNowAdapter.CHANGE_MODELS[ctype]
+        assert dry.payload["risk"] == "4"
+    assert PROFILES["servicenow"].entities["problem"].status_map["103"] == "root_cause"
+    assert "external_ref" in PROFILES["servicenow"].entities["incident"].search_fields

@@ -11,6 +11,13 @@ class RichText(BaseModel):
     format: Literal["plain", "html", "adf", "markdown"] = "plain"
     body: Any = ""  # str, or ADF dict when format=adf
 
+    @classmethod
+    def __get_pydantic_core_schema__(cls, source, handler):
+        from pydantic_core import core_schema
+        return core_schema.no_info_before_validator_function(
+            lambda v: {"format": "plain", "body": v} if isinstance(v, str) else v,
+            handler(cls))
+
 
 class PersonRef(BaseModel):
     account_id: str | None = None

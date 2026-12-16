@@ -107,7 +107,7 @@ class BaseAdapter:
             raise VendorError("client_credentials requires token_url in instance config", vendor=self.vendor_key)
         client_id = os.environ.get(cfg.client_id_env) if cfg.client_id_env else cfg.resolved_username()
         with httpx.Client(transport=self.transport, timeout=cfg.timeout_seconds,
-                          follow_redirects=False) as client:
+                          follow_redirects=False, trust_env=cfg.trust_env) as client:
             resp = client.post(cfg.token_url, data={"grant_type": "client_credentials",
                                                     "client_id": client_id or "",
                                                     "client_secret": cfg.secret() or ""})
@@ -129,10 +129,15 @@ class BaseAdapter:
         attempt = 0
         while True:
             attempt += 1
-            with httpx.Client(transport=self.transport, timeout=self.config.timeout_seconds,
-                              follow_redirects=False) as client:
-                resp = client.request(method, url, params=params, json=json_body,
-                                      headers=self._auth_headers())
+            try:
+                with httpx.Client(transport=self.transport, timeout=self.config.timeout_seconds,
+                                  follow_redirects=False, trust_env=self.config.trust_env) as client:
+                    resp = client.request(method, url, params=params, json=json_body,
+                                          headers=self._auth_headers())
+            except httpx.TimeoutException:
+                if method == "GET" and attempt <= self.config.max_retries:
+                    continue
+                raise
             if resp.status_code == 429 and method == "GET" and attempt <= self.config.max_retries:
                 wait = min(float(resp.headers.get("Retry-After", 1) or 1), 30.0)
                 self.sleep(wait)
@@ -183,6 +188,9 @@ class BaseAdapter:
             if isinstance(data.get(k), list):
                 return data[k]
         return [data] if data else []
+
+    def _create_payload_extra(self, entity, record, payload):
+        return payload
 
     # ---------- operations ----------
     def health(self) -> dict:
@@ -245,6 +253,7 @@ class BaseAdapter:
                 pass  # dedupe check failure must not block create; risk stated in meta
         payload, ledger = denormalise(self.profile, entity, record, for_create=True,
                                       custom_field_map=self.config.custom_field_map, allow_lossy=allow_lossy)
+        payload = self._create_payload_extra(entity, record, payload)
         if external_ref and dedupe_field and dedupe_field not in payload:
             payload[dedupe_field] = external_ref
         body = {ep.create_wrap: payload} if ep.create_wrap else payload

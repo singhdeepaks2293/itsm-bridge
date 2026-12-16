@@ -28,6 +28,7 @@ class InstanceConfig:
     max_retries: int = 2
     write_rate_per_minute: int = 60
     concurrency_cap: int = 8
+    trust_env: bool = True  # httpx proxy env; set false behind broken NO_PROXY/proxy envs
     field_mappings: dict[str, Any] = field(default_factory=dict)   # canonical->vendor overrides per entity
     custom_field_map: dict[str, str] = field(default_factory=dict)  # canonical custom -> vendor field
     dedupe_field: str | None = None     # provisioned vendor field for external_ref

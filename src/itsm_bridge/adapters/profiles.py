@@ -74,7 +74,9 @@ SN_FIELDS = {"title": "short_description", "description": "description", "status
 SN_INCIDENT_STATUS = {"1": "new", "2": "in_progress", "3": "on_hold", "6": "resolved", "7": "closed", "8": "cancelled"}
 SN_CHANGE_STATUS = {"-5": "new", "-4": "assess", "-3": "authorize", "-2": "scheduled",
                     "-1": "implement", "0": "review", "3": "closed", "4": "cancelled"}
-SN_PROBLEM_STATUS = {"1": "new", "2": "root_cause", "3": "known_error", "4": "resolved", "7": "closed", "8": "cancelled"}
+SN_PROBLEM_STATUS = {"1": "new", "2": "root_cause", "3": "known_error", "4": "resolved", "7": "closed", "8": "cancelled",
+                     "101": "new", "102": "assess", "103": "root_cause", "104": "known_error",
+                     "106": "resolved", "107": "closed", "108": "cancelled"}
 SN_APPROVAL_STATUS = {"requested": "requested", "approved": "approved", "rejected": "rejected",
                       "not_required": "not_required", "not_yet_requested": "requested"}
 
@@ -119,8 +121,8 @@ def _servicenow():
     p.entities["approval"].status_map = SN_APPROVAL_STATUS
     for e in ("incident", "problem", "change"):
         p.entities[e].derived_fields = {"priority"}  # impact x urgency lookup, frequently read-only
-        p.entities[e].search_fields = {"status", "priority", "title", "updated_at", "assignee", "assignment_group"}
-    p.notes = "Table API; sysparm_query search; priority derived"
+        p.entities[e].search_fields = {"status", "priority", "title", "updated_at", "assignee", "assignment_group", "external_ref"}
+    p.notes = "Table API; sysparm_query search; priority derived; Basic auth needs snc_basic_auth_api_access role on new instances; change create sets chg_model per type"
     return p
 
 

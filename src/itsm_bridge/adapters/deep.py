@@ -56,6 +56,29 @@ class ServiceNowAdapter(BaseAdapter):
             ledger.extend(led)
         return Result(records=records, loss_ledger=ledger, meta={"count": len(records)})
 
+    # OOB change model sys_ids; type alone is overridden by chg_model default (live-verified)
+    CHANGE_MODELS = {"normal": "007c4001c343101035ae3f52c1d3aeb2",
+                     "emergency": "62d10fa1c303101035ae3f52c1d3aec1",
+                     "standard": "e55d0bfec343101035ae3f52c1d3ae49"}
+    RISK_TO_VENDOR = {"very_high": "1", "high": "2", "moderate": "3", "low": "4", "planning": "5"}
+    RISK_FROM_VENDOR = {v: k for k, v in RISK_TO_VENDOR.items()}
+
+    def _create_payload_extra(self, entity, record, payload):
+        if entity == "change":
+            ctype = getattr(record, "change_type", None) or payload.get("type") or "normal"
+            models = {**self.CHANGE_MODELS, **self.config.options.get("change_model_ids", {})}
+            payload["type"] = ctype
+            payload["chg_model"] = models[ctype]
+            if payload.get("risk") in self.RISK_TO_VENDOR:
+                payload["risk"] = self.RISK_TO_VENDOR[payload["risk"]]
+        return payload
+
+    def _normalise(self, entity, raw):
+        rec, ledger = super()._normalise(entity, raw)
+        if entity == "change" and rec.risk in self.RISK_FROM_VENDOR:
+            rec.risk = self.RISK_FROM_VENDOR[rec.risk]
+        return rec, ledger
+
     def _comment_payload(self, entity, external_id, body, visibility):
         table = {"incident": "incident", "change": "change_request", "problem": "problem"}.get(entity, entity)
         field = "comments" if visibility == "public" else "work_notes"
