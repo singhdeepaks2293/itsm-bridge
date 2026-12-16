@@ -1,0 +1,6 @@
+services:
+  itsm-bridge:
+    build: .
+    ports: ["8080:8080"]
+    environment:
+      ITSM_BRIDGE_API_KEY: "${ITSM_BRIDGE_API_KEY:-dev-key-change-me}"

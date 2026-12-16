@@ -1,0 +1,40 @@
+# Operator-provisioned instances. Secrets by reference ONLY (env var names).
+# allow_write defaults false. allow_private is an admin network policy for
+# on-prem ITSM on private addresses; leave false for SaaS.
+instances:
+  - id: mock
+    vendor_key: mock
+    tenant: demo
+    allow_write: true
+    allow_delete: true
+    dns_check: false
+  - id: prod-servicenow
+    vendor_key: servicenow
+    tenant: acme
+    base_url: "https://REPLACE-ME.service-now.com"
+    auth_type: basic
+    username_env: SN_USER
+    secret_env: SN_PASS
+    allow_write: false
+    dedupe_field: correlation_id
+    custom_field_map:
+      site: u_site
+  - id: prod-jsm
+    vendor_key: jsm_cloud
+    tenant: acme
+    base_url: "https://REPLACE-ME.atlassian.net"
+    auth_type: basic
+    username_env: JSM_USER
+    secret_env: JSM_API_TOKEN
+    allow_write: false
+    options:
+      service_desk_id: "1"
+      request_type_id: "2"
+  - id: lab-glpi
+    vendor_key: glpi
+    tenant: lab
+    base_url: "http://192.168.1.50/glpi"
+    auth_type: session
+    secret_env: GLPI_USER_TOKEN
+    allow_private: true   # admin policy: on-prem lab
+    allow_write: false
