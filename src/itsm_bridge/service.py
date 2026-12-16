@@ -297,9 +297,10 @@ def create_app(instances: dict[str, InstanceConfig] | None = None,
         return f"""<!doctype html><html><head><meta charset="utf-8"><title>ITSM Bridge Viewer</title>
 <style>body{{font-family:system-ui;margin:2rem}}table{{border-collapse:collapse}}td,th{{border:1px solid #ccc;padding:4px 8px}}</style></head>
 <body><h1>ITSM Bridge Viewer (read-only)</h1>
-<p>Registry: {summary['total']} entries · implemented profiles/adapters: {summary['by_verification'].get('docs_synthetic',0)}
+<p>Registry: {summary['total']} entries · live-verified: {summary['by_verification'].get('live_verified',0)}
+· docs_synthetic: {summary['by_verification'].get('docs_synthetic',0)}
 · registry-only: {summary['by_implementation'].get('registry_only',0)} · production-authorized: 0.
-All adapters docs_synthetic until live-verified (M6). No writes from this GUI.</p>
+No writes from this GUI.</p>
 <h2>Instances</h2><ul>{inst}</ul>
 <h2>Capability matrix</h2><table><tr><th>Vendor</th><th>Product</th><th>Category</th><th>API</th>
 <th>Implementation</th><th>Verification</th><th>Prod auth</th></tr>{rows}</table>
