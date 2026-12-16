@@ -57,3 +57,15 @@ adapter's own HTTP calls.
 Delete, approval decide, attachments, catalog/request flow, OAuth, and all
 other vendors remain `docs_synthetic`. `production_auth=false` everywhere;
 a PDI pass is not production authorization.
+
+## Server deployment evidence (2026-12-16)
+
+Deployed from this repo with Docker Compose on the owner's LAN server
+(port 18090, `instances.yaml` operator config, secret in a 0600 env file
+on that server only). Health `{"status":"ok","version":"0.1.0"}`, GUI
+HTTP 200 on LAN (ITSM Bridge Viewer: Instances + Capability matrix,
+ServiceNow shown `live_verified`). API from the server: incident list
+normalised; created INC0010004 (new, priority 4); changes CHG0030007
+normal, CHG0030008 standard, CHG0030009 emergency, all status new.
+One transient DNS failure on first call, retry succeeded. GUI screenshot
+not captured (browser tab restriction); GUI verified by HTTP content.

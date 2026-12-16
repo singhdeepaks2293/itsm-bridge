@@ -33,6 +33,12 @@ API. Full record: [docs/live-servicenow-pdi.md](docs/live-servicenow-pdi.md).
 - Bugs found live and fixed: `chg_model` must accompany change `type`,
   numeric risk choice mapping, problem states 101-108, `external_ref`
   search/dedupe, GET timeout retry.
+- Server deployment (2026-12-16): Docker on the owner's LAN server,
+  GUI/API on port 18090, instance `pdi-servicenow` configured; health ok,
+  GUI 200 (ITSM Bridge Viewer, instances + capability matrix,
+  ServiceNow `live_verified` shown), API list normalised, created
+  INC0010004 + CHG0030007 normal / CHG0030008 standard /
+  CHG0030009 emergency from the server deployment.
 - Not verified: delete, approval decide, attachments, catalog/request,
   OAuth, and every other vendor. `production_auth=false` everywhere.
 
