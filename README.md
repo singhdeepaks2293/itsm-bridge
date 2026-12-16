@@ -39,6 +39,9 @@ API. Full record: [docs/live-servicenow-pdi.md](docs/live-servicenow-pdi.md).
   ServiceNow `live_verified` shown), API list normalised, created
   INC0010004 + CHG0030007 normal / CHG0030008 standard /
   CHG0030009 emergency from the server deployment.
+
+![ITSM Bridge Viewer GUI, ServiceNow live_verified](docs/assets/gui-servicenow.png)
+
 - Not verified: delete, approval decide, attachments, catalog/request,
   OAuth, and every other vendor. `production_auth=false` everywhere.
 

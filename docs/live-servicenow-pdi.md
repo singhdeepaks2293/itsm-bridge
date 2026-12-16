@@ -67,5 +67,6 @@ HTTP 200 on LAN (ITSM Bridge Viewer: Instances + Capability matrix,
 ServiceNow shown `live_verified`). API from the server: incident list
 normalised; created INC0010004 (new, priority 4); changes CHG0030007
 normal, CHG0030008 standard, CHG0030009 emergency, all status new.
-One transient DNS failure on first call, retry succeeded. GUI screenshot
-not captured (browser tab restriction); GUI verified by HTTP content.
+One transient DNS failure on first call, retry succeeded. GUI screenshot captured on the server with headless Firefox (1280x900);
+README image is a render of the same GUI page content (server has no
+GitHub push credentials).
